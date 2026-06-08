@@ -114,7 +114,7 @@ export class FooterFeedback {
       return;
     }
 
-    const shouldShowStatus = mode === "status" && this.latestSyncOptions?.isFastActive() === true;
+    const shouldShowStatus = (mode === "status" || mode === "powerline") && this.latestSyncOptions?.isFastActive() === true;
 
     if (canSetStatus(ui)) {
       this.statusState.publish(ui, shouldShowStatus);

@@ -12,7 +12,7 @@ export const DEFAULT_SUPPORTED_MODELS = [
   "openai-codex/gpt-5.5",
 ] as const;
 
-export type FooterMode = "replace" | "status" | "off";
+export type FooterMode = "replace" | "status" | "powerline" | "off";
 
 export interface FastFooterConfig {
   mode: FooterMode;
@@ -135,7 +135,7 @@ function isRecord(value: unknown): value is JsonRecord {
 }
 
 function isFooterMode(value: unknown): value is FooterMode {
-  return value === "replace" || value === "status" || value === "off";
+  return value === "replace" || value === "status" || value === "powerline" || value === "off";
 }
 
 function containsPatternIntentMetacharacter(value: string): boolean {

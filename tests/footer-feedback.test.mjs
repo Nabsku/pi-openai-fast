@@ -304,3 +304,31 @@ test("does not clear a footer that was already disposed by host UI", () => {
 
   assert.equal(ui.setFooterCalls.length, 1);
 });
+
+
+test("powerline mode publishes compact native status and never replaces the footer", () => {
+  const feedback = new FooterFeedback();
+  const { ui, statuses } = createFooterUi([["pi-powerline-footer", "powerline"]]);
+  let active = false;
+  const syncOptions = {
+    context: createFooterContext(),
+    isFastActive: () => active,
+    getThinkingLevel: () => "xhigh",
+  };
+
+  feedback.syncFooterMode("replace", ui, syncOptions);
+  feedback.syncFooterMode("powerline", ui, syncOptions);
+
+  assert.equal(ui.setFooterCalls.length, 2);
+  assert.equal(ui.setFooterCalls.at(-1), undefined);
+  assert.equal(ui.footerComponent, undefined);
+  assert.deepEqual(ui.setStatusCalls.at(-1), { key: FAST_STATUS_KEY, text: undefined });
+  assert.equal(statuses.get("pi-powerline-footer"), "powerline");
+
+  active = true;
+  feedback.syncFooterMode("powerline", ui, syncOptions);
+
+  assert.equal(ui.footerComponent, undefined);
+  assert.equal(statuses.get(FAST_STATUS_KEY), "fast");
+  assert.equal(statuses.get("pi-powerline-footer"), "powerline");
+});

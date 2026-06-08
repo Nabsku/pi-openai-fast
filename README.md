@@ -96,8 +96,23 @@ Common options:
 - `supportedModels`: exact model keys that may use Fast Mode.
 - `footer.mode`:
   - `replace` shows `fast` next to the model name in Pi's footer. This is the default.
+  - `powerline` leaves `pi-powerline-footer` in charge and publishes `fast` as a compact extension status.
   - `status` leaves Pi's normal footer alone and shows a plain status indicator.
   - `off` hides Fast Mode UI feedback. Priority requests still work when Fast Mode is active.
+
+## pi-powerline-footer
+
+If you use [`pi-powerline-footer`](https://github.com/Nabsku/pi-powerline-footer), do not use the default `replace` footer mode. Let powerline keep owning the footer and publish Fast Mode through Pi's native extension-status channel instead:
+
+```json
+{
+  "footer": {
+    "mode": "powerline"
+  }
+}
+```
+
+`powerline` mode behaves like `status` for Fast Mode logic: it never calls `ctx.ui.setFooter(...)`, so it does not replace the powerline footer. When Fast Mode is active, `pi-powerline-footer` can show the `fast` status through its `extension_statuses` segment or a custom item with `statusKey: "pi-openai-fast"`.
 
 ## Customize the `fast` label color
 

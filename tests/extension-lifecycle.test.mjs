@@ -1434,6 +1434,40 @@ test("status mode publishes only active fast status and never installs a custom 
   assert.equal(statusByKey.get("other-extension"), "busy");
 });
 
+test("powerline mode integrates through extension status without replacing the powerline footer", async () => {
+  const harness = createHarness({
+    persistState: true,
+    desiredActive: false,
+    supportedModels: ["partner/gpt-5.5"],
+    footer: { mode: "powerline", vars: {}, darkFastColor: "#ff50be", lightFastColor: "#d20000" },
+  });
+  const { ctx, footer, statusCalls, statusByKey } = createContext({
+    captureFooter: true,
+    currentModel: model("partner", "gpt-5.5"),
+    statuses: { "pi-powerline-footer": "powerline", "other-extension": "busy" },
+  });
+
+  await emit(harness, "session_start", { type: "session_start" }, ctx);
+  assert.deepEqual(footer.setFooterCalls, []);
+  assert.deepEqual(statusCalls.at(-1), { key: FAST_STATUS_KEY, text: undefined });
+  assert.equal(statusByKey.get("pi-powerline-footer"), "powerline");
+
+  await harness.commands.get("fast").handler("", ctx);
+  const [activePayload] = await emit(
+    harness,
+    "before_provider_request",
+    { type: "before_provider_request", payload: { model: "gpt-5.5" } },
+    ctx,
+  );
+
+  assert.deepEqual(activePayload, { model: "gpt-5.5", service_tier: "priority" });
+  assert.deepEqual(statusCalls.at(-1), { key: FAST_STATUS_KEY, text: "fast" });
+  assert.equal(footer.component, undefined);
+  assert.equal(statusByKey.get(FAST_STATUS_KEY), "fast");
+  assert.equal(statusByKey.get("pi-powerline-footer"), "powerline");
+  assert.equal(statusByKey.get("other-extension"), "busy");
+});
+
 test("status mode does not publish status when active fast state is false", async () => {
   const harness = createHarness({
     persistState: true,

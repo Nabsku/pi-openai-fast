@@ -83,6 +83,23 @@ test("merges defaults before global config and project config overrides global c
   });
 });
 
+test("accepts powerline footer mode from config", async () => {
+  const home = await tempHome();
+  const cwd = join(home, "repo");
+  const store = new FastConfigStore({ home });
+  const globalPath = store.paths(cwd).global;
+
+  await mkdir(join(home, ".pi", "agent", "extensions"), { recursive: true });
+  await writeFile(
+    globalPath,
+    JSON.stringify({
+      footer: { mode: "powerline" },
+    }),
+  );
+
+  assert.equal((await store.load(cwd)).footer.mode, "powerline");
+});
+
 test("normalizes supported model entries and warns about dropped invalid entries", async () => {
   const home = await tempHome();
   const cwd = join(home, "repo");
